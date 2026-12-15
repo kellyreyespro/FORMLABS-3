@@ -1,0 +1,65 @@
+name: Publicar manual Formlabs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .nojekyll
+      - index.html
+      - Manual-Form3Plus.html
+      - 'assets/**'
+      - 'data/**'
+      - 'pdf/**'
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Incorporar los archivos del manual
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -f index.html ]]; then
+            exit 0
+          fi
+          zip=Manual_Formlabs_Form3Plus_GitHub_Pages.zip
+          gh release download v1.0.0 --pattern "$zip" --dir "$RUNNER_TEMP" --repo "$GITHUB_REPOSITORY"
+          printf '%s  %s\n' 'dcc95b58c3d7d61b836546895c04ca9af5e4231d4f0bdc693e9ff7184c5203d0' "$RUNNER_TEMP/$zip" | sha256sum --check
+          python -m zipfile -e "$RUNNER_TEMP/$zip" .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- .nojekyll README.md index.html Manual-Form3Plus.html assets data pdf
+          git commit -m 'Agregar manual, PDF, imágenes y recursos de la Form 3+'
+          git push origin HEAD:main
+      - uses: actions/configure-pages@v5
+      - name: Preparar el sitio público
+        run: |
+          mkdir "$RUNNER_TEMP/formlabs-pages"
+          cp -a .nojekyll index.html Manual-Form3Plus.html assets data pdf "$RUNNER_TEMP/formlabs-pages/"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/formlabs-pages
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4
