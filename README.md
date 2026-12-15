@@ -1,4 +1,4 @@
-# Manual Formlabs Form 3+
+# Manual Formlabs 3+
 
 Manual de operación, mantenimiento, diagnóstico y posprocesado. Elaborado por Kelly Reyes.
 
