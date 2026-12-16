@@ -3,7 +3,7 @@
 Manual de operación, mantenimiento, diagnóstico y posprocesado. Elaborado por Kelly Reyes.
 
 - [Manual interactivo](https://kellyreyespro.github.io/FORMLABS-3/)
-- [Manual en PDF](pdf/Manual_Formlabs_Form3Plus_V1.0.pdf)
+- [Ver el PDF en línea](https://kellyreyespro.github.io/FORMLABS-3/pdf/Manual_Formlabs_Form3Plus_V1.0.pdf) · Abre en el navegador sin iniciar sesión.
 
 El sitio es estático. Los marcadores, listas y registros se guardan en el navegador local.
 
